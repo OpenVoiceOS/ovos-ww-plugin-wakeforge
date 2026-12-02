@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.0a2](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.0a2) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.0a1...0.18.0a2)
+
+**Merged pull requests:**
+
+- ci: release on a merged fork pull request too \(pull\_request\_target\) [\#58](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/58) ([goldyfruit](https://github.com/goldyfruit))
+- fix: cap head\_skip\_below at the threshold, and the review notes of \#55 and \#56 [\#57](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/57) ([goldyfruit](https://github.com/goldyfruit))
+- perf: opt-in head\_skip\_below, a third less CPU when nothing sounds like the word [\#56](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/56) ([goldyfruit](https://github.com/goldyfruit))
+- fix: same scores on every x86 CPU \(exact int8 on AVX2\), and non-ASCII model paths on Windows [\#55](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/55) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [0.18.0a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.0a1) (2026-10-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.17.0a2...0.18.0a1)
