@@ -249,8 +249,8 @@ class OnnxWindowedWakeWord:
             frames are streamed and ``isolated`` and ``agc`` do not apply.
         skip_below: While the last score is below this, score only every other
             chunk and repeat the last score in between (``None``: every chunk).
-            The head is most of the CPU (about two thirds on a Raspberry Pi 4);
-            this halves it whenever nothing sounds like the word. Streamed frames
+            The head runs on half as many chunks
+            whenever nothing sounds like the word. Streamed frames
             are still computed on every chunk, so the scores the head does
             compute are unchanged; a word whose score jumps above the threshold
             within one chunk is reported one chunk later.
