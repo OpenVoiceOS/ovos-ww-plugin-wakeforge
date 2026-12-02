@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.1a2](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.1a2) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.1a1...0.18.1a2)
+
+**Merged pull requests:**
+
+- docs: remove head\_skip\_below timing without a result file [\#62](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/62) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.1a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.1a1) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.0a2...0.18.1a1)
