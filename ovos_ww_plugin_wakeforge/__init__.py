@@ -330,9 +330,13 @@ class WakeForgeHotwordPlugin(HotWordEngine):
 
     @staticmethod
     def download_model(url):
-        """Download an ONNX model to the XDG data dir (cached) and return its path."""
+        """Download an ONNX model to the XDG data dir (cached) and return its path.
+
+        The file sits in a folder named by the hash of the full URL, because every wakeforge model file has the
+        same name.
+        """
         name = url.split("/")[-1]
-        folder = join(xdg_data_home(), "wakeforge")
+        folder = join(xdg_data_home(), "wakeforge", hashlib.sha256(url.encode()).hexdigest()[:16])
         model_path = join(folder, name)
         if not isfile(model_path):
             LOG.info(f"Downloading wakeforge ONNX model: {url}")
