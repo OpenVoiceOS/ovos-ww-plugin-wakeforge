@@ -5,7 +5,8 @@ it as an always-on hotword detector. Pure runtime: numpy + onnxruntime, no torch
 """
 import hashlib
 import json
-from os import makedirs
+import tempfile
+from os import makedirs, remove, replace
 from os.path import isfile, join, expanduser
 
 import numpy as np
@@ -39,6 +40,7 @@ _FEATURIZER_META_KEYS = ("pretrained_featurizer", "featurizer")
 # A ``_streaming`` model was trained on streamed features, and its
 # ``featurizer_features`` metadata says ``streamed``.
 MODELS_REPO = "OpenVoiceOS/wakehubert-wakewords"
+DOWNLOAD_TIMEOUT_SECONDS = 30
 MODELS_REVISION = "cc170b403add2b673345722130ea7e547b4c66c1"
 
 
@@ -340,11 +342,19 @@ class WakeForgeHotwordPlugin(HotWordEngine):
         model_path = join(folder, name)
         if not isfile(model_path):
             LOG.info(f"Downloading wakeforge ONNX model: {url}")
-            response = requests.get(url)
+            response = requests.get(url, stream=True, timeout=DOWNLOAD_TIMEOUT_SECONDS)
             response.raise_for_status()
             makedirs(folder, exist_ok=True)
-            with open(model_path, "wb") as f:
-                f.write(response.content)
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as f:
+                tmp_path = f.name
+                try:
+                    for block in response.iter_content(1 << 20):
+                        f.write(block)
+                except BaseException:
+                    f.close()
+                    remove(tmp_path)
+                    raise
+            replace(tmp_path, model_path)
             LOG.info(f"Model downloaded to {model_path}")
         return model_path
 
