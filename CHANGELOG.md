@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.18.2a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.2a1) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.1a2...0.18.2a1)
+
+**Merged pull requests:**
+
+- fix: run the tests on push to dev [\#65](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/65) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: download a URL model with a timeout and an atomic write [\#64](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/64) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.18.1a2](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.1a2) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.1a1...0.18.1a2)
