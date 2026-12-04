@@ -3,6 +3,7 @@ import os
 from os.path import join
 
 import pytest
+from requests import HTTPError
 
 from ovos_ww_plugin_wakeforge import WakeForgeHotwordPlugin
 
@@ -10,6 +11,13 @@ from ovos_ww_plugin_wakeforge import WakeForgeHotwordPlugin
 class _Response:
     def __init__(self, content):
         self.content = content
+        self.closed = 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.closed += 1
 
     def raise_for_status(self):
         pass
@@ -80,3 +88,17 @@ def test_request_has_a_timeout(tmp_path, monkeypatch):
     monkeypatch.setattr("ovos_ww_plugin_wakeforge.requests.get", fake_get)
     WakeForgeHotwordPlugin.download_model("http://hub/alexa/best_f1.onnx")
     assert seen.get("timeout") == 30
+
+
+class _NotFound(_Response):
+    def raise_for_status(self):
+        raise HTTPError("404 Client Error")
+
+
+@pytest.mark.parametrize("response, error", [(_CutShort(b""), ConnectionError), (_NotFound(b""), HTTPError)])
+def test_a_failed_download_closes_the_response(tmp_path, monkeypatch, response, error):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setattr("ovos_ww_plugin_wakeforge.requests.get", lambda url, **kwargs: response)
+    with pytest.raises(error):
+        WakeForgeHotwordPlugin.download_model("http://hub/alexa/best_f1.onnx")
+    assert response.closed == 1
