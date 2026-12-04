@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.4a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.4a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.3a1...0.18.4a1)
+
+**Merged pull requests:**
+
+- fix: close the HTTP response when a model download fails [\#68](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/68) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.18.3a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.3a1) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.2a1...0.18.3a1)
+
 ## [0.18.2a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.2a1) (2026-12-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.1a2...0.18.2a1)
