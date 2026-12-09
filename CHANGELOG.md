@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.5a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.5a1) (2026-12-09)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.4a1...0.18.5a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#70](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/pull/70) ([andlo](https://github.com/andlo))
+
 ## [0.18.4a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/tree/0.18.4a1) (2026-12-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/compare/0.18.3a1...0.18.4a1)
