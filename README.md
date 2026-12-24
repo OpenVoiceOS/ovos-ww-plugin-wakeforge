@@ -1,88 +1,28 @@
 # ovos-ww-plugin-wakeforge
 
-An OpenVoiceOS wake-word plugin. It runs wake-word models made with
-[wakeforge](https://github.com/TigreGotico/wakeforge). The models download from Hugging Face on first use.
+<!-- agent-hint
+covers: what the plugin does, how to install it, the mycroft.conf block, a Python example and the page list
+source: pyproject.toml, ovos_ww_plugin_wakeforge/__init__.py, ovos_ww_plugin_wakeforge/zeroshot.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
+
+This [OpenVoiceOS](https://openvoiceos.org) wake-word plugin runs ready wake-word models, models that you train with [wakeforge](https://github.com/TigreGotico/wakeforge), and wake words that you type as IPA phones. It runs on `onnxruntime` and `numpy`, without PyTorch.
+
+Try it in your browser: the [WakeHuBERT wake words Space](https://huggingface.co/spaces/OpenVoiceOS/wakehubert-wakewords-space) runs the ready models, and the [WakePhoneHuBERT Space](https://huggingface.co/spaces/TigreGotico/wakephonehubert-space) spots a word that you type.
 
 ## Install
 
 ```bash
-pip install --pre ovos-ww-plugin-wakeforge
+uv pip install --prerelease=allow ovos-ww-plugin-wakeforge
 ```
 
-## Try it in your browser
+Use `--prerelease=allow`, because the ready models on Hugging Face and the zero-shot engine are in prereleases only. Run the command in the environment that runs OpenVoiceOS, then restart OpenVoiceOS. The first load of a ready model needs internet access.
 
-Everything runs locally on your machine.
-
-- [WakeHuBERT wake words](https://huggingface.co/spaces/OpenVoiceOS/wakehubert-wakewords-space): every ready model, on your microphone or an uploaded file.
-- [WakePhoneHuBERT](https://huggingface.co/spaces/TigreGotico/wakephonehubert-space): spot a keyword you type, with no trained model.
-
-## Try it on your laptop
-
-The demo listens to your microphone. It runs a ready model next to openWakeWord, microWakeWord and Precise, so you can compare them. Use `--help` for the options.
-
-```bash
-pip install --pre "ovos-ww-plugin-wakeforge[demo]"
-ovos-wakeforge-demo --wakeword hey_mycroft
-```
-
-![The live demo: one probability bar per engine](https://raw.githubusercontent.com/OpenVoiceOS/ovos-ww-plugin-wakeforge/dev/docs/demo.svg)
-
-## Use a ready model
+## Configuration
 
 Add this to `mycroft.conf`:
-
-```json
-{
-  "listener": {
-    "wake_word": "hey_mycroft"
-  },
-  "hotwords": {
-    "hey_mycroft": {
-      "module": "ovos-ww-plugin-wakeforge",
-      "model": "wakehubert_hey_mycroft",
-      "listen": true
-    }
-  }
-}
-```
-
-Each ready model is named `wakehubert_<word>`. The model card lists all words, thresholds, test results and training data: https://huggingface.co/OpenVoiceOS/wakehubert-wakewords.
-
-## Streaming models
-
-A model named `wakehubert_<word>_streaming` was trained on streamed features. The plugin runs the featurizer as a stateful graph. The graph carries each layer's past between 80 ms blocks and computes only the new frames, instead of featurizing the last 1.5 s again on every block. Streaming models exist for `alexa`, `hey_jarvis` and `hey_mycroft`.
-
-```json
-"hotwords": {
-  "hey_mycroft": {"module": "ovos-ww-plugin-wakeforge", "model": "wakehubert_hey_mycroft_streaming", "listen": true}
-}
-```
-
-The model's metadata selects streamed features, so `model` is the only key you need. The model card lists their results.
-
-## Threshold
-
-Calibrated models make `threshold` a sensitivity setting. A higher value gives fewer false activations and fewer detections. A lower value gives more of both. Each model has its own default threshold. Set `"threshold"` in the hotword config to change it.
-
-## WakePhoneHuBERT
-
-[WakePhoneHuBERT](https://huggingface.co/TigreGotico/wakephonehubert) is a second featurizer, named `wakephonehubert-int8`. It adds a voice-activity head and an IPA phoneme head to the WakeHuBERT trunk. Models trained on it are named `wakephonehubert_<word>`. They name their featurizer in their own metadata, so `model` is the only key you need. The plugin downloads the featurizer on first use.
-
-## Zero-shot wake words
-
-The `ovos-ww-plugin-wakeforge-zeroshot` engine detects a wake word from its IPA phones alone, with no recordings and no trained model. It scores WakePhoneHuBERT's phoneme output for the phones in `ipa`, every 80 ms over the last 1.5 s of audio. The word fires when two consecutive windows both reach the threshold (`confirm_blocks`, default 2), which removes single-window matches inside ordinary speech.
-
-```json
-"hotwords": {
-  "hey_jarvis": {"module": "ovos-ww-plugin-wakeforge-zeroshot", "ipa": "h eɪ dʒ ɑːɹ v ɪ s"}
-}
-```
-
-`ipa` can be a list of pronunciations. Get the phones once with eSpeak NG, which the default thresholds were calibrated with: `espeak-ng -q --ipa -v en-us "hey jarvis"`. The plugin needs no phonemiser. The default threshold depends on the number of phones and is a starting point: set `"threshold"` (0 is a perfect match) to tune it. Use a phrase of at least six phones, ideally two words. Short single words are unreliable: train a model for them.
-
-## Use your own model
-
-Set `model` to the classifier ONNX that wakeforge exported. Set `featurizer` to its feature-extractor ONNX. Both can be local paths or URLs. A model trained on a pretrained featurizer names it in its metadata, so you can leave `featurizer` out. Train models with [wakeforge](https://github.com/TigreGotico/wakeforge).
 
 ```json
 {
@@ -92,30 +32,56 @@ Set `model` to the classifier ONNX that wakeforge exported. Set `featurizer` to 
   "hotwords": {
     "hey_jarvis": {
       "module": "ovos-ww-plugin-wakeforge",
-      "listen": true,
-      "featurizer": "~/hey_jarvis/featurizer.onnx",
-      "model": "~/hey_jarvis/model.onnx"
+      "model": "wakehubert_hey_jarvis",
+      "listen": true
     }
   }
 }
 ```
 
-## Config keys
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `model` | required | A ready model name, or a path or URL of a classifier ONNX file. |
+| `featurizer` | from the model | Path, URL or name of the feature extractor. A model that names its featurizer does not need this key. |
+| `threshold` | from the model, else `0.5` | The score that a detection needs. A higher value gives fewer false activations and fewer detections. |
+| `debounce_sec` | `2.0` for a ready or calibrated model, else `1.0` | The shortest time between two detections, in seconds. |
 
-| key | default | meaning |
-|-----|---------|---------|
-| `model` | required | classifier ONNX (path or URL), or a ready model name |
-| `featurizer` | none | feature-extractor ONNX (path or URL), or a pretrained name such as `wakehubert`; optional when the model names one |
-| `threshold` | `0.5` | detection threshold; a ready model or calibrated head uses its own default |
-| `debounce_sec` | `1.0` | minimum seconds between detections (`2.0` for a calibrated head) |
-| `agc` | `false` | level each audio window before scoring; helps when the microphone gain is far too high or low; not available with streamed features |
-| `streaming_features` | from the model | stream the featurizer instead of featurizing each window on its own; on for a model trained on streamed features |
-| `models_revision` | pinned | Hugging Face revision of the ready-model repository |
-| `featurizer_revision` | pinned | Hugging Face revision of a pretrained featurizer |
-| `onnx_threads` | `1` | threads per ONNX session |
-| `head_skip_below` | off | while the last score is below this (try `0.01`), score every other block and repeat the last score in between, so the head runs on fewer frames per second, and a detection whose score jumps within one block comes 80 ms later; the featurizer still runs on every block. It applies only to a batch head on a pretrained featurizer (the ready models): a stateful streaming head or a custom featurizer scores every block and logs a warning. A value above `threshold` is capped at `threshold`, so a repeated raw score stays below `threshold`. With a smoothing window, a repeated block can still count towards `patience` while an earlier high score is in the window, as a scored low block does |
+[Configuration](docs/configuration.md) lists all the keys. To use IPA phones in place of a model, see [Zero-shot wake words](docs/zero-shot.md).
 
-The source documents the other keys (`smoothing`, `patience`, `window_size`, `ema_alpha`, `block_ms`, `streaming`, `gru_window`, `isolated_windows`, `hidden_dim`, `vad`) in `ovos_ww_plugin_wakeforge/__init__.py`. URL models are cached under `${XDG_DATA_HOME}/wakeforge/`.
+## Example
+
+This script runs a ready model on a WAV file (16 kHz, mono, 16-bit):
+
+```python
+import wave
+
+from ovos_ww_plugin_wakeforge import WakeForgeHotwordPlugin
+
+engine = WakeForgeHotwordPlugin("hey_mycroft", {"model": "wakehubert_hey_mycroft"})
+
+with wave.open("clip.wav", "rb") as clip:
+    audio = clip.readframes(clip.getnframes())
+pcm = bytes(64000) + audio + bytes(32000)  # 2 s of silence before, 1 s after
+
+for start in range(0, len(pcm), 2048):
+    engine.update(pcm[start:start + 2048])
+    if engine.found_wake_word():
+        print(f"detected at {start / 32000:.2f} s")
+```
+
+The test suite feeds `test/clips/hey_mycroft.wav` to the model in this way and expects one detection.
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Configuration](docs/configuration.md) | All the keys, their defaults and the error messages |
+| [Ready models](docs/models.md) | The ready models by language, streaming models and downloads |
+| [Your own models](docs/own-models.md) | Models that you train, and the featurizers by name |
+| [Zero-shot wake words](docs/zero-shot.md) | A wake word from IPA phones, with no training |
+| [Comparison demo](docs/demo.md) | A live test next to three other engines |
+| [Use from Python](docs/python.md) | The classes and functions |
+| [OpenVoiceOS manual: wake-word plugins](https://openvoiceos.github.io/beta-technical-manual/wake-word-plugins/) | How wake words work in OpenVoiceOS |
 
 ## Credits
 
