@@ -37,7 +37,7 @@ The keys of the `ovos-ww-plugin-wakeforge-zeroshot` engine are in [Zero-shot wak
 | `model` | required | A [ready model](models.md) name, or a path or URL of a classifier ONNX file (the head). |
 | `featurizer` | from the model metadata | Path, URL or [name](own-models.md) of the feature extractor. A name in the model metadata has priority over this key. |
 | `models_revision` | pinned, `MODELS_REVISION` in the source | Hugging Face revision of the ready-model repository. |
-| `featurizer_revision` | from the model metadata, else pinned | Hugging Face revision of a named featurizer. The plugin pins `wakehubert`, `wakehubert-int8` and `wakephonehubert-int8`. Another featurizer comes from the default branch of its repository. |
+| `featurizer_revision` | from the model metadata, else pinned | Hugging Face revision of a named featurizer. The plugin pins `wakehubert-tiny`, `wakehubert-tiny-int8` and `wakephonehubert-int8`. The short names `wakehubert` and `wakehubert-int8` have the same pin. Another featurizer comes from the default branch of its repository. |
 
 ## Detection keys
 

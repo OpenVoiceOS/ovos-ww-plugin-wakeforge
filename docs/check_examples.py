@@ -121,9 +121,8 @@ check(listed == set(reads), f"configuration.md keys differ: only in page {listed
                             f"only in source {set(reads) - listed}")
 for row in [r for t in tables(page) if t[0][:2] == ["Key", "Default"] for r in t[1:]]:
     key = names(row[0])[0]
-    if reads.get(key) is not None and key != "gru_window":
+    if reads.get(key) is not None:
         check(row[1].startswith(shown(reads[key])), f"configuration.md: default of {key} is {reads[key]}")
-check(reads["gru_window"] == 100, "gru_window default is not 100")
 
 ready = ast.literal_eval(assigned(plugin, "ready_defaults"))
 other = next(ast.literal_eval(n.value) for n in ast.walk(plugin)
@@ -137,6 +136,11 @@ for row in table(page, "Key", "Ready model or calibrated head", "Other head"):
     check(row[2] == f"`{other[key]}`", f"configuration.md: other default of {key} is {other[key]}")
 for row in table(ROOT / "README.md", "Key", "Default", "Effect"):
     check(names(row[0])[0] in reads, f"README.md: unknown key {row[0]}")
+readme = {names(r[0])[0]: r[1] for r in table(ROOT / "README.md", "Key", "Default", "Effect")}
+for key, cell in (("threshold", f"from the model, else `{other['threshold']}`"),
+                  ("debounce_sec", f"`{ready['debounce_sec']}` for a ready or calibrated model, "
+                                   f"else `{other['debounce_sec']}`")):
+    check(readme.get(key) == cell, f"README.md: default of {key} is {cell}")
 print(f"compared {len(reads)} config keys of the trained-model engine")
 
 # Keys, defaults and threshold rule of the zero-shot engine
@@ -175,7 +179,7 @@ check(f"ready models for {len(words)} wake words" in (docs / "index.md").read_te
       f"index.md: the test lists {len(words)} wake words")
 for path in PAGES:
     for name in re.findall(r"wakehubert_\w+", path.read_text()):
-        if any(name.startswith(m) for m in plain) or name == "wakehubert_":
+        if name in meta or name == "wakehubert_":
             continue
         errors.append(f"{path.name}: unknown model {name}")
 confused = ast.literal_eval(assigned(models_test, "_CONFUSED_WITH"))
@@ -227,6 +231,24 @@ for page in PAGES:
                 missing = {a.name for a in node.names} - defined
                 check(not missing, f"{page.name}: {node.module} does not define {sorted(missing)}")
 print(f"compiled {python_blocks} Python blocks")
+
+# Classes, functions and members of python.md
+classes = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["entry-points"]["opm.wake_word"]
+rows = table(docs / "python.md", "Class", "Module")
+documented = {f"{names(r[1])[0]}:{names(r[0])[0]}" for r in rows}
+check(documented == set(classes.values()), f"python.md: classes differ: {documented ^ set(classes.values())}")
+functions = {f"{n.name}({', '.join(a.arg for a in n.args.args)})" for n in plugin.body
+             if isinstance(n, ast.FunctionDef)}
+rows = table(docs / "python.md", "Function", "Result")
+for row in rows:
+    check(names(row[0])[0] in functions, f"python.md: no function {row[0]}")
+members = {n.name for m in (plugin, zeroshot) for n in ast.walk(m) if isinstance(n, ast.FunctionDef)}
+members |= {n.attr for m in (plugin, zeroshot) for n in ast.walk(m)
+            if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)}
+member_rows = table(docs / "python.md", "Member", "Use")
+for row in member_rows:
+    check(names(row[0])[0].partition("(")[0] in members, f"python.md: no member {row[0]}")
+print(f"compared {len(classes)} classes, {len(rows)} functions and {len(member_rows)} members")
 
 for error in errors:
     print("DIFF:", error)

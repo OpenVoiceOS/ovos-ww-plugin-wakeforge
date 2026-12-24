@@ -27,7 +27,7 @@ python3 docs/check_examples.py       # docs against source, standard library onl
 
 The tests download models from Hugging Face, so they need a network.
 
-Other workflows on a pull request: `opm-check.yml`, `license_check.yml`, `pip_audit.yml`, `release-preview.yml`, `repo-health.yml`.
+Other workflows on a pull request: `opm-check.yml`, `license_check.yml`, `pip_audit.yml`, `release-preview.yml`, `repo-health.yml`, `conventional-label.yml`.
 
 ## Rules that tests enforce
 
@@ -45,4 +45,4 @@ Runtime:
 
 ## Releases
 
-`release_workflow.yml` writes `version.py` and `CHANGELOG.md`. Do not edit them. Open pull requests against `dev`.
+`release_workflow.yml` runs when a pull request to `dev` merges. It writes `version.py` and `CHANGELOG.md`. Do not edit them. Open pull requests against `dev`.
