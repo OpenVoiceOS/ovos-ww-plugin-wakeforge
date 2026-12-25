@@ -29,7 +29,7 @@ print(engine.thresholds)
 | Member | Use |
 | :--- | :--- |
 | `update(chunk)` | Takes 16-bit mono PCM bytes at 16 kHz. The chunk can hold any whole number of samples. |
-| `found_wake_word()` | Returns `True` one time for each detection, and then resets the engine. |
+| `found_wake_word()` | Returns `True` if the wake word fired after the last call, and then resets the engine. Call it after each `update`: two detections in one chunk give one `True`. |
 | `reset()` | Clears the audio and the scores that count towards a detection. `last_score` keeps its value, and the debounce time continues. |
 | `last_score` | The score of the last block, or `None` before the first block. |
 | `threshold` | The threshold of a `WakeForgeHotwordPlugin`. |

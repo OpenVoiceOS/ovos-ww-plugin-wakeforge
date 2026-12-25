@@ -33,7 +33,7 @@ Other workflows on a pull request: `opm-check.yml`, `license_check.yml`, `pip_au
 
 Registry and models:
 
-- The featurizer registry in `pretrained.py` must equal the registry of wakeforge (`test_pretrained_wakeforge_parity.py`).
+- The names, repositories, variants, licenses and context lengths of the featurizer registry in `pretrained.py` must equal those of wakeforge (`test_pretrained_wakeforge_parity.py`). The test does not compare the pinned revisions.
 - The ready models at `MODELS_REVISION` must be the models in `_METADATA` (`test_models.py`). Change both together.
 - `MODELS_REVISION` and the `wakehubert` revisions must be full commit hashes (`test_models.py`).
 

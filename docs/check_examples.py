@@ -123,6 +123,11 @@ for row in [r for t in tables(page) if t[0][:2] == ["Key", "Default"] for r in t
     key = names(row[0])[0]
     if reads.get(key) is not None:
         check(row[1].startswith(shown(reads[key])), f"configuration.md: default of {key} is {reads[key]}")
+    elif key == "streaming_features":
+        check(row[1] == "`true` for a model trained on streamed features, else `false`",
+              f"configuration.md: default of {key} follows the model")
+    else:
+        check(not row[1].startswith("`"), f"configuration.md: {key} has no literal default")
 
 ready = ast.literal_eval(assigned(plugin, "ready_defaults"))
 other = next(ast.literal_eval(n.value) for n in ast.walk(plugin)
@@ -152,6 +157,8 @@ for row in rows:
     key = names(row[0])[0]
     if reads.get(key) is not None:
         check(row[1] == shown(reads[key]), f"zero-shot.md: default of {key} is {reads[key]}")
+    else:
+        check("`" not in row[1], f"zero-shot.md: {key} has no literal default")
 rule = next(n for n in zeroshot.body if isinstance(n, ast.FunctionDef) and n.name == "default_threshold")
 expression = ast.unparse(rule.body[-1].value)
 check(expression == "max(-0.05 * (n_phones - 3), -0.29)", f"zero-shot.md: threshold rule is {expression}")
@@ -214,8 +221,9 @@ rows = table(docs / "demo.md", "Option", "Default", "Effect")
 documented = {names(r[0])[0]: r[1] for r in rows}
 check(set(documented) == set(options), f"demo.md options differ: {set(documented) ^ set(options)}")
 for option, default in options.items():
-    if default is not None:
-        check(documented.get(option) == f"`{default}`", f"demo.md: default of {option} is {default}")
+    cell = documented.get(option, "")
+    check(cell == f"`{default}`" if default is not None else "`" not in cell,
+          f"demo.md: default of {option} is {default}")
 print(f"compared {len(options)} demo options")
 
 # Python blocks compile and import names that the source defines
